@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShowTime – Book Your Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #E8192C;
+    --red-dark: #B5101F;
+    --gold: #F5C518;
+    --ink: #0A0A0F;
+    --ink2: #12121A;
+    --ink3: #1E1E2E;
+    --surface: #1A1A27;
+    --surface2: #22223A;
+    --muted: #6B6B8A;
+    --text: #F0EFF8;
+    --text2: #A0A0C0;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ink);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%; height: 64px;
+    background: linear-gradient(to bottom, rgba(10,10,15,0.98), rgba(10,10,15,0.85));
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.08em;
+    color: var(--red);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--text); }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.88rem; font-weight: 500; letter-spacing: 0.04em;
+    color: var(--text2); text-decoration: none; transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-city {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.85rem; color: var(--text2);
+    cursor: pointer; transition: color 0.2s;
+  }
+
+  .nav-city:hover { color: var(--text); }
+
+  .nav-city svg { width: 14px; height: 14px; }
+
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+
+  .btn-signin {
+    background: var(--red); color: #fff;
+    border: none; border-radius: 6px;
+    padding: 8px 20px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-signin:hover { background: var(--red-dark); }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.3s; }
+
+  /* HERO */
+  .hero {
+    height: 100vh;
+    display: flex; align-items: flex-end;
+    padding: 0 5% 8%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-slides { position: absolute; inset: 0; }
+
+  .hero-slide {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    opacity: 0; transition: opacity 1s ease;
+  }
+
+  .hero-slide.active { opacity: 1; }
+
+  .hero-slide::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,15,0.97) 0%, rgba(10,10,15,0.4) 40%, rgba(10,10,15,0.1) 70%);
+  }
+
+  .hero-slide-1 { background-image: url('https://images.unsplash.com/photo-1524712245354-2c4e5e7121c0?w=1400&q=80'); }
+  .hero-slide-2 { background-image: url('https://images.unsplash.com/photo-1571863533956-01c88e79957e?w=1400&q=80'); }
+  .hero-slide-3 { background-image: url('https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=1400&q=80'); }
+
+  .hero-content { position: relative; z-index: 1; max-width: 720px; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(232,25,44,0.15); border: 1px solid rgba(232,25,44,0.4);
+    border-radius: 4px; padding: 5px 14px;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em;
+    color: #FF6070; margin-bottom: 1.2rem; text-transform: uppercase;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero-title em {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-desc {
+    font-size: 1rem; color: var(--text2); line-height: 1.7;
+    max-width: 480px; margin-bottom: 2rem;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--red); color: #fff;
+    border: none; border-radius: 8px;
+    padding: 14px 32px; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary:hover { background: var(--red-dark); transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid rgba(255,255,255,0.25); border-radius: 8px;
+    padding: 14px 32px; font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-outline:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); }
+
+  .hero-dots {
+    position: absolute; bottom: 3rem; right: 5%; z-index: 1;
+    display: flex; gap: 8px;
+  }
+
+  .hero-dot {
+    width: 6px; height: 6px; border-radius: 3px;
+    background: rgba(255,255,255,0.3); cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .hero-dot.active { width: 24px; background: var(--red); }
+
+  /* SEARCH BAR */
+  .search-section {
+    background: var(--ink2);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 5%;
+  }
+
+  .search-bar {
+    display: flex; gap: 1px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    max-width: 900px; margin: 0 auto;
+  }
+
+  .search-bar input, .search-bar select {
+    flex: 1; background: transparent; border: none;
+    padding: 14px 18px; font-size: 0.9rem; color: var(--text);
+    outline: none; font-family: 'DM Sans', sans-serif;
+  }
+
+  .search-bar select option { background: var(--ink3); }
+
+  .search-bar input::placeholder { color: var(--muted); }
+
+  .search-bar .divider { width: 1px; background: var(--border); align-self: stretch; }
+
+  .search-bar button {
+    background: var(--red); color: #fff; border: none;
+    padding: 14px 28px; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .search-bar button:hover { background: var(--red-dark); }
+
+  /* SECTIONS */
+  section { padding: 4rem 5%; }
+
+  .section-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 2rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem; letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .section-title span { color: var(--red); }
+
+  .section-link {
+    font-size: 0.85rem; font-weight: 500; color: var(--red);
+    text-decoration: none; letter-spacing: 0.03em;
+    transition: color 0.2s;
+  }
+
+  .section-link:hover { color: #FF6070; }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 8px 20px; border-radius: 50px;
+    font-size: 0.85rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    border: 1px solid var(--border);
+    background: transparent; color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tab.active, .tab:hover {
+    background: var(--red); color: #fff; border-color: var(--red);
+  }
+
+  /* CARDS ROW */
+  .cards-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: transform 0.25s, box-shadow 0.25s;
+    cursor: pointer;
+  }
+
+  .card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+
+  .card-img {
+    width: 100%; aspect-ratio: 2/3;
+    object-fit: cover; display: block;
+    background: var(--surface2);
+    position: relative; overflow: hidden;
+  }
+
+  .card-img-inner {
+    width: 100%; height: 100%;
+    background-size: cover; background-position: center;
+    transition: transform 0.4s;
+  }
+
+  .card:hover .card-img-inner { transform: scale(1.05); }
+
+  .card-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--gold); color: #000;
+    font-size: 0.7rem; font-weight: 700;
+    padding: 3px 8px; border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .card-badge.new { background: var(--red); color: #fff; }
+
+  .card-body { padding: 14px; }
+
+  .card-title {
+    font-weight: 600; font-size: 0.95rem;
+    margin-bottom: 6px; line-height: 1.3;
+  }
+
+  .card-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.78rem; color: var(--text2); margin-bottom: 10px;
+  }
+
+  .card-rating {
+    display: flex; align-items: center; gap: 4px;
+    color: var(--gold); font-weight: 600; font-size: 0.82rem;
+  }
+
+  .card-genres {
+    display: flex; gap: 5px; flex-wrap: wrap;
+  }
+
+  .genre-tag {
+    background: var(--surface2); color: var(--text2);
+    font-size: 0.72rem; padding: 3px 8px; border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .card-book-btn {
+    width: 100%; margin-top: 12px;
+    background: transparent; color: var(--red);
+    border: 1px solid var(--red); border-radius: 6px;
+    padding: 9px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .card-book-btn:hover { background: var(--red); color: #fff; }
+
+  /* FEATURED BANNER */
+  .featured-banner {
+    background: var(--ink2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 4rem 5%;
+  }
+
+  .featured-inner {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center; max-width: 1100px; margin: 0 auto;
+  }
+
+  .featured-label {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.15em;
+    color: var(--red); text-transform: uppercase; margin-bottom: 1rem;
+  }
+
+  .featured-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1; margin-bottom: 1rem;
+    letter-spacing: 0.03em;
+  }
+
+  .featured-desc {
+    font-size: 0.95rem; color: var(--text2);
+    line-height: 1.7; margin-bottom: 1.5rem;
+  }
+
+  .featured-stats {
+    display: flex; gap: 2rem; margin-bottom: 2rem;
+  }
+
+  .stat-item { }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; color: var(--gold); letter-spacing: 0.03em;
+  }
+
+  .stat-label { font-size: 0.78rem; color: var(--text2); margin-top: -2px; }
+
+  .featured-img {
+    border-radius: 14px; overflow: hidden;
+    aspect-ratio: 4/3;
+    border: 1px solid var(--border);
+  }
+
+  .featured-img-inner {
+    width: 100%; height: 100%;
+    background: url('https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=800&q=80') center/cover;
+  }
+
+  /* EVENTS ROW */
+  .events-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .event-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    cursor: pointer; transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .event-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(0,0,0,0.5); }
+
+  .event-img {
+    width: 100%; aspect-ratio: 16/9;
+    background-size: cover; background-position: center;
+    position: relative;
+  }
+
+  .event-img::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,15,0.8) 0%, transparent 60%);
+  }
+
+  .event-date-badge {
+    position: absolute; top: 12px; right: 12px; z-index: 1;
+    background: var(--ink); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px;
+    text-align: center;
+  }
+
+  .event-date-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; line-height: 1; color: var(--text); }
+  .event-date-mon { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .event-body { padding: 14px; }
+  .event-name { font-weight: 600; font-size: 1rem; margin-bottom: 6px; }
+  .event-info { font-size: 0.8rem; color: var(--text2); margin-bottom: 10px; }
+  .event-price {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .price { font-weight: 700; font-size: 1rem; color: var(--text); }
+  .price span { font-size: 0.78rem; font-weight: 400; color: var(--text2); }
+  .event-book-btn {
+    background: var(--red); color: #fff;
+    border: none; border-radius: 6px;
+    padding: 8px 18px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .event-book-btn:hover { background: var(--red-dark); }
+
+  /* CATEGORIES */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1rem;
+    text-align: center; cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .cat-card:hover { border-color: var(--red); background: rgba(232,25,44,0.08); transform: translateY(-3px); }
+
+  .cat-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+  .cat-name { font-size: 0.85rem; font-weight: 500; color: var(--text2); }
+  .cat-card:hover .cat-name { color: var(--text); }
+
+  /* OFFERS STRIP */
+  .offers-strip {
+    background: linear-gradient(135deg, #1a0a0d 0%, #2a1015 50%, #1a0a0d 100%);
+    border-top: 1px solid rgba(232,25,44,0.2);
+    border-bottom: 1px solid rgba(232,25,44,0.2);
+    padding: 3rem 5%;
+  }
+
+  .offers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .offer-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(232,25,44,0.2);
+    border-radius: 12px; padding: 1.25rem;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+
+  .offer-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: rgba(232,25,44,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+
+  .offer-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+  .offer-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.5; }
+  .offer-code {
+    display: inline-block; margin-top: 8px;
+    background: rgba(232,25,44,0.15);
+    border: 1px dashed rgba(232,25,44,0.5);
+    color: #FF8090; font-size: 0.78rem; font-weight: 700;
+    padding: 3px 10px; border-radius: 4px; letter-spacing: 0.08em;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink2);
+    border-top: 1px solid var(--border);
+    padding: 3rem 5% 2rem;
+  }
+
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr repeat(3, 1fr);
+    gap: 3rem; margin-bottom: 3rem;
+  }
+
+  .footer-brand .nav-logo { display: block; margin-bottom: 1rem; }
+  .footer-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.7; max-width: 280px; margin-bottom: 1.5rem; }
+
+  .social-links { display: flex; gap: 12px; }
+  .social-link {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .social-link:hover { background: var(--red); border-color: var(--red); }
+
+  .footer-col h4 {
+    font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text2); margin-bottom: 1.2rem;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.7rem; }
+  .footer-col ul a { font-size: 0.85rem; color: var(--text2); text-decoration: none; transition: color 0.2s; }
+  .footer-col ul a:hover { color: var(--text); }
+
+  .footer-bottom {
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.8rem; color: var(--muted);
+    flex-wrap: wrap; gap: 1rem;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--ink3);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%; max-width: 480px;
+    padding: 2rem;
+    transform: translateY(20px); transition: transform 0.3s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 0.04em; }
+  .modal-close {
+    background: none; border: none; color: var(--text2); font-size: 1.3rem;
+    cursor: pointer; line-height: 1; padding: 4px;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  .modal-movie-info {
+    display: flex; gap: 14px; margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);
+  }
+
+  .modal-poster {
+    width: 80px; height: 110px; border-radius: 8px;
+    background-size: cover; background-position: center;
+    flex-shrink: 0;
+  }
+
+  .modal-movie-title { font-weight: 600; font-size: 1rem; margin-bottom: 6px; }
+  .modal-movie-meta { font-size: 0.82rem; color: var(--text2); line-height: 1.7; }
+
+  .seat-legend {
+    display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text2); }
+  .legend-dot { width: 14px; height: 14px; border-radius: 3px; }
+  .legend-dot.available { background: var(--surface2); border: 1px solid rgba(255,255,255,0.2); }
+  .legend-dot.selected { background: var(--red); }
+  .legend-dot.taken { background: var(--muted); }
+
+  .seat-grid {
+    display: grid; gap: 5px;
+    margin-bottom: 1.5rem;
+  }
+
+  .seat-row { display: flex; gap: 5px; align-items: center; }
+  .seat-row-label { width: 20px; font-size: 0.7rem; color: var(--muted); text-align: center; }
+  .seat-row-seats { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .seat {
+    width: 28px; height: 24px; border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: var(--surface2); cursor: pointer;
+    transition: background 0.15s; font-size: 0;
+  }
+
+  .seat:hover:not(.taken) { background: rgba(232,25,44,0.4); }
+  .seat.selected { background: var(--red); border-color: var(--red); }
+  .seat.taken { background: var(--muted); cursor: not-allowed; border-color: transparent; }
+
+  .modal-summary {
+    background: var(--surface); border-radius: 10px;
+    padding: 14px; margin-bottom: 1.5rem;
+    display: flex; justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-summary-label { font-size: 0.82rem; color: var(--text2); margin-bottom: 4px; }
+  .modal-summary-value { font-weight: 700; font-size: 1.1rem; }
+
+  .btn-confirm {
+    width: 100%; background: var(--red); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 15px; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif; letter-spacing: 0.03em;
+  }
+  .btn-confirm:hover { background: var(--red-dark); }
+  .btn-confirm:disabled { background: var(--muted); cursor: not-allowed; }
+
+  /* NOTIFICATION */
+  .notification {
+    position: fixed; top: 80px; right: 20px; z-index: 300;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 18px;
+    font-size: 0.88rem; font-weight: 500;
+    transform: translateX(120%); transition: transform 0.4s;
+    max-width: 300px;
+  }
+  .notification.show { transform: translateX(0); }
+  .notification.success { border-left: 3px solid #4caf50; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .nav-links, .nav-city { display: none; }
+    .hamburger { display: flex; }
+
+    .hero { padding: 0 5% 12%; height: 80vh; }
+    .hero-title { font-size: 3rem; }
+
+    .search-bar { flex-direction: column; border-radius: 10px; }
+    .search-bar .divider { width: 100%; height: 1px; }
+    .search-bar button { border-radius: 0 0 9px 9px; }
+
+    .featured-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .featured-img { display: none; }
+
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+    .cards-row { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+
+    .modal { padding: 1.5rem; }
+    .seat { width: 24px; height: 20px; }
+  }
+
+  @media (max-width: 480px) {
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero { height: 85vh; }
+    .section-head { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  }
+
+  /* MOBILE MENU */
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; z-index: 150;
+    background: var(--ink); padding: 80px 5% 5%;
+    flex-direction: column; gap: 2rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-size: 1.3rem; font-weight: 500; color: var(--text);
+    text-decoration: none; border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+  }
+
+  /* Scroll animations */
+  .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s, transform 0.6s; }
+  .fade-up.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">SHOW<span>TIME</span></a>
+  <ul class="nav-links">
+    <li><a href="#movies">Movies</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#sports">Sports</a></li>
+    <li><a href="#plays">Plays</a></li>
+    <li><a href="#offers">Offers</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-city" onclick="toggleCity()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+        <circle cx="12" cy="9" r="2.5"/>
+      </svg>
+      Hyderabad ▾
+    </div>
+    <button class="btn-signin">Sign In</button>
+    <div class="hamburger" onclick="toggleMobile()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#movies" onclick="toggleMobile()">Movies</a>
+  <a href="#events" onclick="toggleMobile()">Events</a>
+  <a href="#sports" onclick="toggleMobile()">Sports</a>
+  <a href="#plays" onclick="toggleMobile()">Plays</a>
+  <a href="#offers" onclick="toggleMobile()">Offers</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-slides">
+    <div class="hero-slide hero-slide-1 active"></div>
+    <div class="hero-slide hero-slide-2"></div>
+    <div class="hero-slide hero-slide-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">🎬 Now Showing in Hyderabad</div>
+    <h1 class="hero-title">CINEMA<br>LIKE NEVER<br><em>Before</em></h1>
+    <p class="hero-desc">Discover blockbusters, live concerts, stand-up comedy, and more — all in one place. Book your seat before it sells out.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="scrollTo({top:300,behavior:'smooth'})">Explore Now</button>
+      <button class="btn-outline" onclick="document.getElementById('movies').scrollIntoView({behavior:'smooth'})">Browse Movies</button>
+    </div>
+  </div>
+  <div class="hero-dots">
+    <div class="hero-dot active" onclick="goSlide(0)"></div>
+    <div class="hero-dot" onclick="goSlide(1)"></div>
+    <div class="hero-dot" onclick="goSlide(2)"></div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-section">
+  <div class="search-bar">
+    <input type="text" placeholder="Search movies, events, venues…" id="searchInput">
+    <div class="divider"></div>
+    <select>
+      <option>Hyderabad</option>
+      <option>Mumbai</option>
+      <option>Delhi</option>
+      <option>Bangalore</option>
+      <option>Chennai</option>
+      <option>Kolkata</option>
+      <option>Pune</option>
+    </select>
+    <div class="divider"></div>
+    <button onclick="handleSearch()">Search</button>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section>
+  <div class="section-head fade-up">
+    <h2 class="section-title">BROWSE BY <span>CATEGORY</span></h2>
+  </div>
+  <div class="categories-grid fade-up">
+    <div class="cat-card" onclick="filterByCategory('Movies')"><span class="cat-icon">🎬</span><div class="cat-name">Movies</div></div>
+    <div class="cat-card" onclick="filterByCategory('Music')"><span class="cat-icon">🎵</span><div class="cat-name">Music</div></div>
+    <div class="cat-card" onclick="filterByCategory('Comedy')"><span class="cat-icon">😂</span><div class="cat-name">Comedy</div></div>
+    <div class="cat-card" onclick="filterByCategory('Sports')"><span class="cat-icon">🏏</span><div class="cat-name">Sports</div></div>
+    <div class="cat-card" onclick="filterByCategory('Theatre')"><span class="cat-icon">🎭</span><div class="cat-name">Theatre</div></div>
+    <div class="cat-card" onclick="filterByCategory('Dance')"><span class="cat-icon">💃</span><div class="cat-name">Dance</div></div>
+    <div class="cat-card" onclick="filterByCategory('Kids')"><span class="cat-icon">🎪</span><div class="cat-name">Kids</div></div>
+    <div class="cat-card" onclick="filterByCategory('Adventure')"><span class="cat-icon">🧗</span><div class="cat-name">Adventure</div></div>
+  </div>
+</section>
+
+<!-- MOVIES -->
+<section id="movies">
+  <div class="section-head fade-up">
+    <h2 class="section-title">NOW <span>SHOWING</span></h2>
+    <a href="#" class="section-link">See all →</a>
+  </div>
+  <div class="tabs fade-up">
+    <button class="tab active" onclick="setTab(this,'all')">All</button>
+    <button class="tab" onclick="setTab(this,'hindi')">Hindi</button>
+    <button class="tab" onclick="setTab(this,'english')">English</button>
+    <button class="tab" onclick="setTab(this,'telugu')">Telugu</button>
+    <button class="tab" onclick="setTab(this,'tamil')">Tamil</button>
+  </div>
+  <div class="cards-row fade-up" id="moviesGrid"></div>
+</section>
+
+<!-- FEATURED BANNER -->
+<div class="featured-banner fade-up">
+  <div class="featured-inner">
+    <div>
+      <div class="featured-label">Editor's Pick</div>
+      <h2 class="featured-title">GRAND NIGHT OF<br>COMEDY 2025</h2>
+      <p class="featured-desc">An unforgettable evening with India's top stand-up comedians all under one roof. Limited seats available — don't miss it.</p>
+      <div class="featured-stats">
+        <div class="stat-item">
+          <div class="stat-num">12+</div>
+          <div class="stat-label">Comedians</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">4h</div>
+          <div class="stat-label">Duration</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5K</div>
+          <div class="stat-label">Seats</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="showNotification('Redirecting to Comedy Night booking…')">Book Tickets — From ₹799</button>
+    </div>
+    <div class="featured-img">
+      <div class="featured-img-inner"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="section-head fade-up">
+    <h2 class="section-title">UPCOMING <span>EVENTS</span></h2>
+    <a href="#" class="section-link">See all →</a>
+  </div>
+  <div class="events-row fade-up" id="eventsGrid"></div>
+</section>
+
+<!-- OFFERS -->
+<section id="offers" class="offers-strip">
+  <div class="section-head fade-up">
+    <h2 class="section-title">OFFERS &amp; <span>DEALS</span></h2>
+  </div>
+  <div class="offers-grid fade-up">
+    <div class="offer-card">
+      <div class="offer-icon">💳</div>
+      <div>
+        <div class="offer-title">HDFC Bank Offer</div>
+        <div class="offer-desc">Get 20% off on all bookings with HDFC Debit &amp; Credit Cards. Valid on weekends.</div>
+        <span class="offer-code">HDFC20</span>
+      </div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-icon">🎟️</div>
+      <div>
+        <div class="offer-title">Buy 2 Get 1 Free</div>
+        <div class="offer-desc">Book 2 tickets for any movie this week and get 1 free. Offer valid till Sunday.</div>
+        <span class="offer-code">B2G1FREE</span>
+      </div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-icon">🌙</div>
+      <div>
+        <div class="offer-title">Night Show Special</div>
+        <div class="offer-desc">Flat ₹100 off on all night shows after 9 PM using Paytm Wallet.</div>
+        <span class="offer-code">NIGHTOWL</span>
+      </div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-icon">🎂</div>
+      <div>
+        <div class="offer-title">Birthday Bonanza</div>
+        <div class="offer-desc">Celebrating? Get flat 25% off on the day of your birthday. Because you deserve it.</div>
+        <span class="offer-code">BDAY25</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">SHOW<span>TIME</span></a>
+      <p class="footer-desc">Your one-stop destination for movies, events, and unforgettable experiences. Book smarter, live better.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">𝕏</a>
+        <a href="#" class="social-link">f</a>
+        <a href="#" class="social-link">in</a>
+        <a href="#" class="social-link">▶</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Movies</h4>
+      <ul>
+        <li><a href="#">Now Showing</a></li>
+        <li><a href="#">Upcoming</a></li>
+        <li><a href="#">Top Rated</a></li>
+        <li><a href="#">Premieres</a></li>
+        <li><a href="#">Regional Films</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Events</h4>
+      <ul>
+        <li><a href="#">Music Concerts</a></li>
+        <li><a href="#">Comedy Shows</a></li>
+        <li><a href="#">Theatre & Plays</a></li>
+        <li><a href="#">Sports</a></li>
+        <li><a href="#">Kids Events</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Cancellation Policy</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 ShowTime. All rights reserved.</span>
+    <span>Made with ❤️ for movie lovers</span>
+  </div>
+</footer>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">BOOK SEATS</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-movie-info">
+      <div class="modal-poster" id="modalPoster"></div>
+      <div>
+        <div class="modal-movie-title" id="modalMovieTitle"></div>
+        <div class="modal-movie-meta" id="modalMeta"></div>
+      </div>
+    </div>
+    <div class="seat-legend">
+      <div class="legend-item"><div class="legend-dot available"></div> Available</div>
+      <div class="legend-item"><div class="legend-dot selected"></div> Selected</div>
+      <div class="legend-item"><div class="legend-dot taken"></div> Taken</div>
+    </div>
+    <div class="seat-grid" id="seatGrid"></div>
+    <div class="modal-summary">
+      <div>
+        <div class="modal-summary-label">Selected Seats</div>
+        <div class="modal-summary-value" id="summarySeats">—</div>
+      </div>
+      <div style="text-align:right">
+        <div class="modal-summary-label">Total Amount</div>
+        <div class="modal-summary-value" id="summaryTotal">₹ 0</div>
+      </div>
+    </div>
+    <button class="btn-confirm" id="confirmBtn" onclick="confirmBooking()" disabled>Select Seats to Continue</button>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification"></div>
+
+<script>
+// DATA
+const movies = [
+  { id: 1, title: "The Last Horizon", genre: "Sci-Fi", lang: "english", rating: 8.4, votes: "42K", price: 250, poster: "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=400&q=80", badge: "" },
+  { id: 2, title: "Kalki 2.0", genre: "Action", lang: "telugu", rating: 9.1, votes: "128K", price: 350, poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&q=80", badge: "🔥 Hot" },
+  { id: 3, title: "Dil Se Dil Tak", genre: "Romance", lang: "hindi", rating: 7.8, votes: "28K", price: 200, poster: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=400&q=80", badge: "" },
+  { id: 4, title: "Vikram Returns", genre: "Thriller", lang: "tamil", rating: 8.7, votes: "95K", price: 300, poster: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400&q=80", badge: "🌟 Top" },
+  { id: 5, title: "Galaxy Wars", genre: "Sci-Fi", lang: "english", rating: 8.9, votes: "220K", price: 400, poster: "https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?w=400&q=80", badge: "New" },
+  { id: 6, title: "Kabhi Alvida", genre: "Drama", lang: "hindi", rating: 7.5, votes: "34K", price: 180, poster: "https://images.unsplash.com/photo-1571204829887-3b8d69e4094d?w=400&q=80", badge: "" },
+  { id: 7, title: "Arjun: The Legend", genre: "Action", lang: "telugu", rating: 8.2, votes: "67K", price: 280, poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400&q=80", badge: "" },
+  { id: 8, title: "Ponniyin Selvan 3", genre: "Epic", lang: "tamil", rating: 9.3, votes: "180K", price: 380, poster: "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400&q=80", badge: "🏆 Award" },
+];
+
+const events = [
+  { id: 10, name: "Arijit Singh Live", venue: "Hitex Exhibition Centre, Hyderabad", date: "15", month: "Jun", price: 1500, img: "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=600&q=80" },
+  { id: 11, name: "IPL: SRH vs MI", venue: "Rajiv Gandhi Stadium, Hyderabad", date: "22", month: "May", price: 800, img: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=600&q=80" },
+  { id: 12, name: "Zakir Khan — Sakht Launda", venue: "Shilpakala Vedika", date: "04", month: "Jul", price: 699, img: "https://images.unsplash.com/photo-1495364141860-b0d03eccd065?w=600&q=80" },
+  { id: 13, name: "EDM Night: Sunburn Arena", venue: "Gachibowli Stadium", date: "29", month: "Jun", price: 1200, img: "https://images.unsplash.com/photo-1571266028243-e4733b0f0bb0?w=600&q=80" },
+  { id: 14, name: "Ramayana: The Musical", venue: "Ravindra Bharathi Theatre", date: "10", month: "May", price: 500, img: "https://images.unsplash.com/photo-1503095396549-807759245b35?w=600&q=80" },
+  { id: 15, name: "Comic Con Hyderabad", venue: "HICC, HITEX City", date: "18", month: "Aug", price: 350, img: "https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=600&q=80" },
+];
+
+let currentFilter = 'all';
+let selectedSeats = [];
+let currentPrice = 0;
+let currentMovie = null;
+
+// RENDER MOVIES
+function renderMovies(filter) {
+  const grid = document.getElementById('moviesGrid');
+  const filtered = filter === 'all' ? movies : movies.filter(m => m.lang === filter);
+  grid.innerHTML = filtered.map(m => `
+    <div class="card" onclick="openModal(${m.id})">
+      <div class="card-img">
+        <div class="card-img-inner" style="background-image:url('${m.poster}')"></div>
+        ${m.badge ? `<div class="card-badge ${m.badge==='New'?'new':''}">${m.badge}</div>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${m.title}</div>
+        <div class="card-meta">
+          <span class="card-rating">★ ${m.rating}</span>
+          <span>${m.votes} votes</span>
+        </div>
+        <div class="card-genres">
+          <span class="genre-tag">${m.genre}</span>
+          <span class="genre-tag">${m.lang.charAt(0).toUpperCase()+m.lang.slice(1)}</span>
+        </div>
+        <button class="card-book-btn">Book — ₹${m.price}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// RENDER EVENTS
+function renderEvents() {
+  const grid = document.getElementById('eventsGrid');
+  grid.innerHTML = events.map(e => `
+    <div class="event-card" onclick="showNotification('Booking for ${e.name}…')">
+      <div class="event-img" style="background-image:url('${e.img}')">
+        <div class="event-date-badge">
+          <div class="event-date-num">${e.date}</div>
+          <div class="event-date-mon">${e.month}</div>
+        </div>
+      </div>
+      <div class="event-body">
+        <div class="event-name">${e.name}</div>
+        <div class="event-info">📍 ${e.venue}</div>
+        <div class="event-price">
+          <div class="price">₹${e.price} <span>onwards</span></div>
+          <button class="event-book-btn">Book Now</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// TABS
+function setTab(el, filter) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = filter;
+  renderMovies(filter);
+}
+
+// HERO SLIDESHOW
+let currentSlide = 0;
+const slides = document.querySelectorAll('.hero-slide');
+const dots = document.querySelectorAll('.hero-dot');
+
+function goSlide(n) {
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].classList.remove('active');
+  currentSlide = n;
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('active');
+}
+
+setInterval(() => goSlide((currentSlide + 1) % slides.length), 5000);
+
+// MODAL
+const takenSeats = [2, 5, 11, 14, 22, 27, 33, 38, 41, 45];
+const rows = ['A','B','C','D','E','F'];
+const seatsPerRow = 9;
+
+function openModal(id) {
+  const movie = movies.find(m => m.id === id);
+  if (!movie) return;
+  currentMovie = movie;
+  currentPrice = movie.price;
+  selectedSeats = [];
+  document.getElementById('modalTitle').textContent = 'BOOK SEATS';
+  document.getElementById('modalMovieTitle').textContent = movie.title;
+  document.getElementById('modalMeta').innerHTML = `${movie.genre} &nbsp;|&nbsp; ★ ${movie.rating}<br>Prasads IMAX, Hyderabad &nbsp;|&nbsp; Today 7:30 PM`;
+  document.getElementById('modalPoster').style.backgroundImage = `url('${movie.poster}')`;
+  buildSeatGrid();
+  updateSummary();
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function buildSeatGrid() {
+  const grid = document.getElementById('seatGrid');
+  let html = '';
+  let seatIdx = 0;
+  rows.forEach((row, ri) => {
+    html += `<div class="seat-row"><div class="seat-row-label">${row}</div><div class="seat-row-seats">`;
+    for (let s = 0; s < seatsPerRow; s++) {
+      const n = ri * seatsPerRow + s;
+      const taken = takenSeats.includes(n);
+      html += `<div class="seat${taken?' taken':''}" data-idx="${n}" data-label="${row}${s+1}" onclick="toggleSeat(this,${taken},${n})"></div>`;
+      if (s === 3) html += `<div style="width:12px"></div>`;
+    }
+    html += `</div></div>`;
+  });
+  grid.innerHTML = html;
+}
+
+function toggleSeat(el, taken, idx) {
+  if (taken) return;
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    selectedSeats = selectedSeats.filter(s => s.idx !== idx);
+  } else {
+    if (selectedSeats.length >= 6) { showNotification('Max 6 seats per booking'); return; }
+    el.classList.add('selected');
+    selectedSeats.push({ idx, label: el.dataset.label });
+  }
+  updateSummary();
+}
+
+function updateSummary() {
+  const n = selectedSeats.length;
+  document.getElementById('summarySeats').textContent = n ? selectedSeats.map(s=>s.label).join(', ') : '—';
+  document.getElementById('summaryTotal').textContent = `₹ ${n * currentPrice}`;
+  const btn = document.getElementById('confirmBtn');
+  btn.disabled = n === 0;
+  btn.textContent = n ? `Confirm ${n} Seat${n>1?'s':''} — ₹${n*currentPrice}` : 'Select Seats to Continue';
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  selectedSeats = [];
+}
+
+document.getElementById('modalOverlay').querySelector('.modal').onclick = e => e.stopPropagation();
+
+function confirmBooking() {
+  const n = selectedSeats.length;
+  closeModal();
+  setTimeout(() => {
+    showNotification(`🎉 Booking confirmed! ${n} seat${n>1?'s':''} for ${currentMovie.title}`, true);
+  }, 300);
+}
+
+// SEARCH
+function handleSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (q) showNotification(`Searching for "${q}"…`);
+}
+
+// CITY
+function toggleCity() { showNotification('City selector coming soon!'); }
+
+// MOBILE
+function toggleMobile() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// CATEGORY
+function filterByCategory(cat) {
+  document.getElementById('movies').scrollIntoView({ behavior: 'smooth' });
+  showNotification(`Filtering by ${cat}…`);
+}
+
+// NOTIFICATION
+let notifTimer;
+function showNotification(msg, success=false) {
+  const el = document.getElementById('notification');
+  el.textContent = msg;
+  el.className = 'notification show' + (success ? ' success' : '');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => { el.className = 'notification'; }, 3000);
+}
+
+// SCROLL ANIMATIONS
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+// INIT
+renderMovies('all');
+renderEvents();
+
+// KEYBOARD
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>
